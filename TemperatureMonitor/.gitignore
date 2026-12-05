@@ -1,0 +1,30 @@
+# Visual Studio and .NET build artifacts
+.vs/
+**/bin/
+**/obj/
+**/publish/
+dist/
+*.user
+*.suo
+*.pdb
+*.exe
+*.dll
+# MPLAB X local and generated files
+**/nbproject/private/
+**/build/
+**/dist/
+*.hex
+*.elf
+*.map
+*.cof
+# Local configuration
+.env
+*.log
+Thumbs.db
+.DS_Store
+
+# Preserve the recovered firmware binary
+!firmware/hex/*.hex
+**/nbproject/Makefile-local-*.mk
+**/nbproject/Makefile-genesis.properties
+**/debug/

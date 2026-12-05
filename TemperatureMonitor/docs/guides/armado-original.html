@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guía de armado · Monitor de temperatura con PIC16F877A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F1F3EF; --sheet:#FFFFFF; --ink:#1D2427; --muted:#5A6567; --line:#CDD3CE;
+  --r5:#C7362E; --gnd:#2A2F31; --ana:#C08A0E; --ser:#2C67A8; --prog:#2B8150; --sig:#B4561C;
+  --chip:#2B3033; --chipink:#E9ECEA; --tint:#E6EBE5; --focus:#2C67A8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#141819; --sheet:#1C2123; --ink:#E4E8E5; --muted:#9AA5A3; --line:#343B3D;
+    --r5:#E8665E; --gnd:#B9C1BE; --ana:#E2B23E; --ser:#6DA2DD; --prog:#5CC18A; --sig:#E58A4E;
+    --chip:#0D1011; --chipink:#E4E8E5; --tint:#232A2C; --focus:#6DA2DD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141819; --sheet:#1C2123; --ink:#E4E8E5; --muted:#9AA5A3; --line:#343B3D;
+  --r5:#E8665E; --gnd:#B9C1BE; --ana:#E2B23E; --ser:#6DA2DD; --prog:#5CC18A; --sig:#E58A4E;
+  --chip:#0D1011; --chipink:#E4E8E5; --tint:#232A2C; --focus:#6DA2DD;
+  color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 16px);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Archivo","Arial Narrow",system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:800;font-stretch:78%;letter-spacing:-.01em}
+h2{font-size:1.75rem;font-weight:700;font-stretch:85%}
+h3{font-size:1.1rem;font-weight:700;margin:1.6rem 0 .5rem}
+p{margin:.6rem 0;max-width:68ch}
+a{color:var(--ser)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.88em;background:var(--tint);padding:.1em .35em;border-radius:4px}
+pre{background:var(--chip);color:var(--chipink);padding:1rem 1.1rem;border-radius:8px;overflow-x:auto;font-size:.9rem;line-height:1.5}
+pre code{background:none;padding:0;color:inherit}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.hero{padding:48px 0 24px}
+.hero .sub{color:var(--muted);font-size:1.15rem;margin-top:.6rem}
+.wires{display:flex;flex-wrap:wrap;gap:6px 18px;margin:22px 0 0;padding:0;list-style:none;font-size:.95rem}
+.wires li{display:flex;align-items:center;gap:8px}
+.sw{width:26px;height:6px;border-radius:3px;display:inline-block;flex:none}
+.sw.r5{background:var(--r5)}.sw.gnd{background:var(--gnd)}.sw.ana{background:var(--ana)}.sw.ser{background:var(--ser)}.sw.prog{background:var(--prog)}.sw.sig{background:var(--sig)}
+
+.figure{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px;margin:18px 0;overflow-x:auto}
+.figure svg{display:block;width:100%;height:auto;min-width:640px}
+.figure.small svg{min-width:0;max-width:560px;margin:0 auto}
+.figure figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+
+.layout{display:grid;grid-template-columns:230px 1fr;gap:40px;padding-bottom:80px}
+nav.steps{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start}
+nav.steps ol{list-style:none;margin:0;padding:0;counter-reset:s}
+nav.steps a{display:flex;gap:10px;align-items:baseline;padding:7px 8px;border-radius:6px;text-decoration:none;color:var(--ink)}
+nav.steps a:hover{background:var(--tint)}
+nav.steps .n{font-family:"Archivo",sans-serif;font-weight:700;font-stretch:80%;color:var(--muted);min-width:1.2em}
+nav.steps a.done .n{color:var(--prog)}
+nav.steps a.done .n::after{content:" ✓"}
+.progress{margin-top:14px;font-size:.9rem;color:var(--muted)}
+.bar{height:6px;background:var(--tint);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--prog);transition:width .3s}
+
+section.step{padding:34px 0;border-top:1px solid var(--line)}
+section.step:first-child{border-top:0;padding-top:0}
+.stephead{display:flex;gap:16px;align-items:baseline;margin-bottom:6px}
+.bignum{font-family:"Archivo",sans-serif;font-weight:800;font-stretch:75%;font-size:3rem;line-height:1;color:var(--line)}
+.done .bignum{color:var(--prog)}
+
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:10px 0}
+.tbl{overflow-x:auto}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--muted);font-size:.85rem}
+td .sw{margin-right:8px;vertical-align:middle}
+
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border-radius:8px;padding:12px 14px;margin-top:16px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--prog);flex:none}
+.warn{border-left:4px solid var(--r5);padding:8px 14px;margin:14px 0;background:var(--sheet)}
+.tip{border-left:4px solid var(--ser);padding:8px 14px;margin:14px 0;background:var(--sheet)}
+ul.mats{columns:2;column-gap:32px;padding-left:1.1rem}
+ul.mats li{break-inside:avoid;margin-bottom:4px}
+ol.do{padding-left:1.3rem}
+ol.do li{margin-bottom:6px;max-width:68ch}
+
+.tabs{display:flex;gap:6px;margin:18px 0 0;border-bottom:2px solid var(--line)}
+.tabs button{font:700 1rem "Archivo","Arial Narrow",sans-serif;font-stretch:85%;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 14px;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--prog)}
+.panel{padding-top:6px}
+/* SVG */
+svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.w{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linecap:round}
+.plate{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.p5,.p5b{stroke:var(--r5);stroke-width:1.8}.p5b{stroke-width:2.6}
+.wp{stroke:var(--prog);stroke-width:1.8;stroke-dasharray:6 4}
+.ws{stroke:var(--ser);stroke-width:2}
+.dot{fill:var(--ink)}
+.chip{fill:var(--chip)}
+.chipname{fill:var(--chipink);font-size:17px;font-weight:700;font-family:"Archivo",sans-serif}
+.chip~.pinl{fill:var(--ink)}
+.pinl{fill:var(--muted);font-size:12px}
+.lbl{fill:var(--ink);font-size:13px}
+.lbl5{fill:var(--r5);font-size:12px;font-weight:700}
+.pl{fill:var(--ink);font-size:13px;font-weight:700}
+.note{fill:var(--muted);font-size:12px;font-style:italic}
+.part{fill:var(--sheet);stroke:var(--ink);stroke-width:1.5}
+.partn{fill:var(--ink);font-size:14px;font-weight:700}
+.xtal{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6}
+.ledb{fill:var(--sig);stroke:var(--ink);stroke-width:1.2}
+.pin{stroke:var(--ink);stroke-width:.6}
+.pin.off{fill:var(--sheet)}.pin.p5{fill:var(--r5)}.pin.gnd{fill:var(--gnd)}.pin.ana{fill:var(--ana)}.pin.ser{fill:var(--ser)}.pin.prog{fill:var(--prog)}.pin.sig{fill:var(--sig)}
+.pinlab{fill:var(--ink);font-size:13px;font-weight:700}
+.pinoff{fill:var(--muted);font-size:12px}
+.leg{stroke-width:4;stroke-linecap:round}
+.leg.p5{stroke:var(--r5)}.leg.ana{stroke:var(--ana)}.leg.gnd{stroke:var(--gnd)}.leg.sig{stroke:var(--sig)}
+.stripe{fill:var(--muted)}
+.stripetxt{fill:var(--sheet);font-size:16px;font-weight:700}
+.pinnum{fill:var(--chipink);font-size:11px;opacity:.85}
+/* textos dentro del chip del esquemático */
+.schem .pinl{fill:var(--chipink)}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.steps{position:static;margin-bottom:20px}
+  nav.steps ol{display:flex;overflow-x:auto;gap:4px}
+  nav.steps a{white-space:nowrap}
+  ul.mats{columns:1}
+}
+</style>
+</head>
+<body>
+<header class="hero wrap">
+  <h1>Monitor de temperatura con PIC16F877A</h1>
+  <p class="sub">Guía para armar el circuito en protoboard, programarlo con un PICkit o con un Arduino Uno, y enviar las lecturas a la PC con el HW-409.</p>
+  <ul class="wires" aria-label="Código de colores de cables">
+    <li><span class="sw r5"></span>+5 V</li>
+    <li><span class="sw gnd"></span>GND</li>
+    <li><span class="sw ana"></span>Señal del LM35</li>
+    <li><span class="sw ser"></span>Serial</li>
+    <li><span class="sw prog"></span>Programación</li>
+    <li><span class="sw sig"></span>LED y reloj</li>
+  </ul>
+  <figure class="figure">
+    <svg viewBox="0 0 900 630" role="img" aria-labelledby="st sd" class="schem"><title id="st">Esquemático completo</title><desc id="sd">PIC16F877A con LM35 y filtro RC en AN0, cristal de 20 MHz, reset, LEDs en RB0 y RB1, programación por Arduino y salida serial al HW-409.</desc><rect x="330" y="96" width="170" height="488" rx="6" class="chip"/><text x="415" y="248" text-anchor="middle" class="chipname" dominant-baseline="central">PIC16F877A</text><text x="415" y="268" text-anchor="middle" class="pinl" dominant-baseline="central">DIP-40</text><line x1="300" y1="130" x2="330" y2="130" class="w"/><text x="340" y="130" text-anchor="start" class="pinl" dominant-baseline="central">1 MCLR</text><line x1="300" y1="220" x2="330" y2="220" class="w"/><text x="340" y="220" text-anchor="start" class="pinl" dominant-baseline="central">2 RA0/AN0</text><line x1="300" y1="320" x2="330" y2="320" class="w"/><text x="340" y="320" text-anchor="start" class="pinl" dominant-baseline="central">11 VDD</text><line x1="300" y1="370" x2="330" y2="370" class="w"/><text x="340" y="370" text-anchor="start" class="pinl" dominant-baseline="central">12 VSS</text><line x1="300" y1="470" x2="330" y2="470" class="w"/><text x="340" y="470" text-anchor="start" class="pinl" dominant-baseline="central">13 OSC1</text><line x1="300" y1="540" x2="330" y2="540" class="w"/><text x="340" y="540" text-anchor="start" class="pinl" dominant-baseline="central">14 OSC2</text><line x1="500" y1="130" x2="530" y2="130" class="w"/><text x="490" y="130" text-anchor="end" class="pinl" dominant-baseline="central">RB7/PGD 40</text><line x1="500" y1="165" x2="530" y2="165" class="w"/><text x="490" y="165" text-anchor="end" class="pinl" dominant-baseline="central">RB6/PGC 39</text><line x1="500" y1="210" x2="530" y2="210" class="w"/><text x="490" y="210" text-anchor="end" class="pinl" dominant-baseline="central">RB3/PGM 36</text><line x1="500" y1="290" x2="530" y2="290" class="w"/><text x="490" y="290" text-anchor="end" class="pinl" dominant-baseline="central">RB1 34</text><line x1="500" y1="345" x2="530" y2="345" class="w"/><text x="490" y="345" text-anchor="end" class="pinl" dominant-baseline="central">RB0 33</text><line x1="500" y1="400" x2="530" y2="400" class="w"/><text x="490" y="400" text-anchor="end" class="pinl" dominant-baseline="central">VDD 32</text><line x1="500" y1="440" x2="530" y2="440" class="w"/><text x="490" y="440" text-anchor="end" class="pinl" dominant-baseline="central">VSS 31</text><line x1="500" y1="505" x2="530" y2="505" class="w"/><text x="490" y="505" text-anchor="end" class="pinl" dominant-baseline="central">RC7/RX 26</text><line x1="500" y1="550" x2="530" y2="550" class="w"/><text x="490" y="550" text-anchor="end" class="pinl" dominant-baseline="central">RC6/TX 25</text><line x1="300" y1="130" x2="230" y2="130" class="w"/><line x1="230" y1="72" x2="230" y2="83.0" class="w"/><polyline points="230.0,83.0 224.0,86.0 236.0,92.0 224.0,98.0 236.0,104.0 224.0,110.0 236.0,116.0 230.0,119.0" class="w" fill="none"/><line x1="230" y1="119.0" x2="230" y2="130" class="w"/><line x1="230" y1="72" x2="230" y2="60" class="p5"/><line x1="221" y1="60" x2="239" y2="60" class="p5b"/><text x="230" y="50" text-anchor="middle" class="lbl5" dominant-baseline="central">+5 V</text><text x="218" y="101" text-anchor="end" class="lbl" dominant-baseline="central">10 kΩ</text><rect x="18" y="194" width="74" height="52" rx="4" class="part"/><text x="55" y="220" text-anchor="middle" class="partn" dominant-baseline="central">LM35</text><line x1="55" y1="194" x2="55" y2="172" class="w"/><line x1="55" y1="172" x2="55" y2="160" class="p5"/><line x1="46" y1="160" x2="64" y2="160" class="p5b"/><text x="55" y="150" text-anchor="middle" class="lbl5" dominant-baseline="central">+5 V</text><line x1="55" y1="246" x2="55" y2="262" class="w"/><line x1="55" y1="262" x2="55" y2="270" class="w"/><line x1="45" y1="270" x2="65" y2="270" class="plate"/><line x1="49" y1="274" x2="61" y2="274" class="plate"/><line x1="53" y1="278" x2="57" y2="278" class="plate"/><line x1="92" y1="220" x2="120" y2="220" class="w"/><line x1="120" y1="220" x2="138.0" y2="220" class="w"/><polyline points="138.0,220.0 141.3,214.0 148.0,226.0 154.7,214.0 161.3,226.0 168.0,214.0 174.7,226.0 178.0,220.0" class="w" fill="none"/><line x1="178.0" y1="220" x2="196" y2="220" class="w"/><text x="158" y="203" text-anchor="middle" class="lbl" dominant-baseline="central">1 kΩ</text><line x1="196" y1="220" x2="300" y2="220" class="w"/><circle cx="210" cy="220" r="3.2" class="dot"/><line x1="210" y1="220" x2="210" y2="242.0" class="w"/><line x1="199" y1="242.0" x2="221" y2="242.0" class="plate"/><path d="M199 253.0 Q210 247.0 221 253.0" class="plate" fill="none"/><text x="194" y="235.0" text-anchor="middle" class="pl" dominant-baseline="central">+</text><line x1="210" y1="253.0" x2="210" y2="272" class="w"/><line x1="210" y1="272" x2="210" y2="280" class="w"/><line x1="200" y1="280" x2="220" y2="280" class="plate"/><line x1="204" y1="284" x2="216" y2="284" class="plate"/><line x1="208" y1="288" x2="212" y2="288" class="plate"/><text x="226" y="250" text-anchor="start" class="lbl" dominant-baseline="central">47 µF</text><text x="96" y="205" text-anchor="start" class="lbl" dominant-baseline="central">Vout</text><line x1="300" y1="320" x2="262" y2="320" class="w"/><line x1="262" y1="320" x2="262" y2="308" class="p5"/><line x1="253" y1="308" x2="271" y2="308" class="p5b"/><text x="262" y="298" text-anchor="middle" class="lbl5" dominant-baseline="central">+5 V</text><line x1="300" y1="370" x2="262" y2="370" class="w"/><line x1="262" y1="370" x2="262" y2="374" class="w"/><line x1="262" y1="374" x2="262" y2="382" class="w"/><line x1="252" y1="382" x2="272" y2="382" class="plate"/><line x1="256" y1="386" x2="268" y2="386" class="plate"/><line x1="260" y1="390" x2="264" y2="390" class="plate"/><circle cx="285" cy="320" r="3.2" class="dot"/><circle cx="285" cy="370" r="3.2" class="dot"/><line x1="285" y1="320" x2="285" y2="341.0" class="w"/><line x1="274" y1="341.0" x2="296" y2="341.0" class="plate"/><line x1="274" y1="349.0" x2="296" y2="349.0" class="plate"/><line x1="285" y1="349.0" x2="285" y2="370" class="w"/><text x="250" y="345" text-anchor="end" class="lbl" dominant-baseline="central">100 nF</text><line x1="300" y1="470" x2="170" y2="470" class="w"/><line x1="300" y1="540" x2="200" y2="540" class="w"/><circle cx="250" cy="470" r="3.2" class="dot"/><circle cx="250" cy="540" r="3.2" class="dot"/><line x1="250" y1="470" x2="250" y2="492" class="w"/><line x1="239" y1="492" x2="261" y2="492" class="plate"/><rect x="242" y="497" width="16" height="16" class="xtal"/><line x1="239" y1="518" x2="261" y2="518" class="plate"/><line x1="250" y1="518" x2="250" y2="540" class="w"/><text x="272" y="505" text-anchor="start" class="lbl" dominant-baseline="central">20 MHz</text><line x1="170" y1="470" x2="170" y2="481.0" class="w"/><line x1="159" y1="481.0" x2="181" y2="481.0" class="plate"/><line x1="159" y1="489.0" x2="181" y2="489.0" class="plate"/><line x1="170" y1="489.0" x2="170" y2="500" class="w"/><line x1="170" y1="500" x2="170" y2="508" class="w"/><line x1="160" y1="508" x2="180" y2="508" class="plate"/><line x1="164" y1="512" x2="176" y2="512" class="plate"/><line x1="168" y1="516" x2="172" y2="516" class="plate"/><text x="150" y="485" text-anchor="end" class="lbl" dominant-baseline="central">22 pF</text><line x1="200" y1="540" x2="200" y2="551.0" class="w"/><line x1="189" y1="551.0" x2="211" y2="551.0" class="plate"/><line x1="189" y1="559.0" x2="211" y2="559.0" class="plate"/><line x1="200" y1="559.0" x2="200" y2="570" class="w"/><line x1="200" y1="570" x2="200" y2="578" class="w"/><line x1="190" y1="578" x2="210" y2="578" class="plate"/><line x1="194" y1="582" x2="206" y2="582" class="plate"/><line x1="198" y1="586" x2="202" y2="586" class="plate"/><text x="180" y="555" text-anchor="end" class="lbl" dominant-baseline="central">22 pF</text><line x1="530" y1="130" x2="700" y2="130" class="wp"/><text x="708" y="130" text-anchor="start" class="lbl" dominant-baseline="central">PGD → PICkit 4 / D7 Arduino*</text><line x1="530" y1="165" x2="700" y2="165" class="wp"/><text x="708" y="165" text-anchor="start" class="lbl" dominant-baseline="central">PGC → PICkit 5 / D8 Arduino*</text><line x1="530" y1="210" x2="700" y2="210" class="wp"/><text x="708" y="210" text-anchor="start" class="lbl" dominant-baseline="central">PGM → D9 Arduino*</text><circle cx="565" cy="210" r="3.2" class="dot"/><line x1="565" y1="210" x2="565" y2="212.0" class="w"/><polyline points="565.0,212.0 559.0,215.0 571.0,221.0 559.0,227.0 571.0,233.0 559.0,239.0 571.0,245.0 565.0,248.0" class="w" fill="none"/><line x1="565" y1="248.0" x2="565" y2="250" class="w"/><line x1="565" y1="250" x2="565" y2="258" class="w"/><line x1="555" y1="258" x2="575" y2="258" class="plate"/><line x1="559" y1="262" x2="571" y2="262" class="plate"/><line x1="563" y1="266" x2="567" y2="266" class="plate"/><text x="578" y="232" text-anchor="start" class="lbl" dominant-baseline="central">10 kΩ</text><line x1="530" y1="130" x2="560" y2="130" class="w"/><line x1="530" y1="165" x2="560" y2="165" class="w"/><line x1="530" y1="290" x2="560" y2="290" class="w"/><line x1="560" y1="290" x2="575.0" y2="290" class="w"/><polyline points="575.0,290.0 578.3,284.0 585.0,296.0 591.7,284.0 598.3,296.0 605.0,284.0 611.7,296.0 615.0,290.0" class="w" fill="none"/><line x1="615.0" y1="290" x2="630" y2="290" class="w"/><text x="595" y="274" text-anchor="middle" class="lbl" dominant-baseline="central">330 Ω</text><line x1="630" y1="290" x2="650.0" y2="290" class="w"/><path d="M650.0 282 L650.0 298 L664.0 290 Z" class="ledb"/><line x1="664.0" y1="282" x2="664.0" y2="298" class="plate"/><line x1="664.0" y1="290" x2="686" y2="290" class="w"/><path d="M657.0 279 l6 -8 M662.0 280 l6 -8" class="w" fill="none"/><line x1="686" y1="290" x2="700" y2="290" class="w"/><line x1="700" y1="290" x2="700" y2="298" class="w"/><line x1="690" y1="298" x2="710" y2="298" class="plate"/><line x1="694" y1="302" x2="706" y2="302" class="plate"/><line x1="698" y1="306" x2="702" y2="306" class="plate"/><text x="718" y="290" text-anchor="start" class="lbl" dominant-baseline="central">LED alarma</text><line x1="530" y1="345" x2="560" y2="345" class="w"/><line x1="560" y1="345" x2="575.0" y2="345" class="w"/><polyline points="575.0,345.0 578.3,339.0 585.0,351.0 591.7,339.0 598.3,351.0 605.0,339.0 611.7,351.0 615.0,345.0" class="w" fill="none"/><line x1="615.0" y1="345" x2="630" y2="345" class="w"/><text x="595" y="329" text-anchor="middle" class="lbl" dominant-baseline="central">330 Ω</text><line x1="630" y1="345" x2="650.0" y2="345" class="w"/><path d="M650.0 337 L650.0 353 L664.0 345 Z" class="ledb"/><line x1="664.0" y1="337" x2="664.0" y2="353" class="plate"/><line x1="664.0" y1="345" x2="686" y2="345" class="w"/><path d="M657.0 334 l6 -8 M662.0 335 l6 -8" class="w" fill="none"/><line x1="686" y1="345" x2="700" y2="345" class="w"/><line x1="700" y1="345" x2="700" y2="353" class="w"/><line x1="690" y1="353" x2="710" y2="353" class="plate"/><line x1="694" y1="357" x2="706" y2="357" class="plate"/><line x1="698" y1="361" x2="702" y2="361" class="plate"/><text x="718" y="345" text-anchor="start" class="lbl" dominant-baseline="central">LED muestreo</text><line x1="530" y1="400" x2="570" y2="400" class="w"/><line x1="570" y1="400" x2="570" y2="388" class="p5"/><line x1="561" y1="388" x2="579" y2="388" class="p5b"/><text x="570" y="378" text-anchor="middle" class="lbl5" dominant-baseline="central">+5 V</text><line x1="530" y1="440" x2="570" y2="440" class="w"/><line x1="570" y1="440" x2="570" y2="448" class="w"/><line x1="560" y1="448" x2="580" y2="448" class="plate"/><line x1="564" y1="452" x2="576" y2="452" class="plate"/><line x1="568" y1="456" x2="572" y2="456" class="plate"/><circle cx="548" cy="400" r="3.2" class="dot"/><circle cx="548" cy="440" r="3.2" class="dot"/><line x1="548" y1="400" x2="548" y2="416.0" class="w"/><line x1="537" y1="416.0" x2="559" y2="416.0" class="plate"/><line x1="537" y1="424.0" x2="559" y2="424.0" class="plate"/><line x1="548" y1="424.0" x2="548" y2="440" class="w"/><text x="588" y="420" text-anchor="start" class="lbl" dominant-baseline="central">100 nF</text><line x1="530" y1="505" x2="612" y2="505" class="w"/><line x1="612" y1="470" x2="612" y2="469.5" class="w"/><polyline points="612.0,469.5 606.0,472.5 618.0,478.5 606.0,484.5 618.0,490.5 606.0,496.5 618.0,502.5 612.0,505.5" class="w" fill="none"/><line x1="612" y1="505.5" x2="612" y2="505" class="w"/><line x1="612" y1="470" x2="612" y2="458" class="p5"/><line x1="603" y1="458" x2="621" y2="458" class="p5b"/><text x="612" y="448" text-anchor="middle" class="lbl5" dominant-baseline="central">+5 V</text><text x="626" y="488" text-anchor="start" class="lbl" dominant-baseline="central">10 kΩ (opcional)</text><line x1="530" y1="550" x2="700" y2="550" class="ws"/><text x="708" y="550" text-anchor="start" class="lbl" dominant-baseline="central">TX → RXD HW-409</text><text x="10" y="616" text-anchor="start" class="note" dominant-baseline="central">* Solo mientras programas. El PICkit también va al pin 1 (MCLR), +5 V y GND. La resistencia de 10 kΩ en RB3 se queda siempre.</text></svg>
+    <figcaption>Esquemático completo. Cada paso de la guía arma una parte de este circuito.</figcaption>
+  </figure>
+</header>
+
+<div class="wrap layout">
+  <nav class="steps" aria-label="Pasos">
+    <ol id="nav"></ol>
+    <div class="progress"><span id="ptext">0 de 7 pasos</span><div class="bar"><i id="pbar"></i></div></div>
+  </nav>
+
+  <main id="main">
+
+  <section class="step" id="materiales" data-title="Materiales">
+    <div class="stephead"><span class="bignum">0</span><h2>Materiales y pinout</h2></div>
+    <ul class="mats">
+      <li>PIC16F877A-I/P (DIP-40)</li>
+      <li>Cristal de 20 MHz</li>
+      <li>2 capacitores cerámicos de 22 pF</li>
+      <li>2 capacitores cerámicos de 100 nF</li>
+      <li>1 capacitor electrolítico de 10 µF</li>
+      <li>1 capacitor electrolítico de 47 µF</li>
+      <li>3 resistencias de 10 kΩ (MCLR, RB3 y RX opcional)</li>
+      <li>1 resistencia de 1 kΩ</li>
+      <li>2 resistencias de 330 Ω</li>
+      <li>2 LED</li>
+      <li>Sensor LM35 (TO-92)</li>
+      <li>Adaptador HW-409 (CP2102)</li>
+      <li>Programador: PICkit 3 o 4, o un Arduino Uno con cable USB</li>
+      <li>Protoboard y cables jumper</li>
+      <li>Multímetro</li>
+      <li>Termómetro digital de referencia</li>
+    </ul>
+    <figure class="figure small">
+      <svg viewBox="0 0 560 490" role="img" aria-labelledby="pt"><title id="pt">Pinout del PIC16F877A, vista superior</title><rect x="200" y="20" width="160" height="452" rx="6" class="chip"/><path d="M265 20 A15 15 0 0 0 295 20" class="w" fill="none"/><text x="280" y="246" text-anchor="middle" class="chipname" dominant-baseline="central">PIC16F877A</text><rect x="178" y="34" width="22" height="12" rx="2" class="pin sig"/><text x="210" y="40" text-anchor="start" class="pinnum" dominant-baseline="central">1</text><text x="170" y="40" text-anchor="end" class="pinlab" dominant-baseline="central">MCLR</text><rect x="360" y="34" width="22" height="12" rx="2" class="pin prog"/><text x="344" y="40" text-anchor="end" class="pinnum" dominant-baseline="central">40</text><text x="390" y="40" text-anchor="start" class="pinlab" dominant-baseline="central">RB7/PGD</text><rect x="178" y="56" width="22" height="12" rx="2" class="pin ana"/><text x="210" y="62" text-anchor="start" class="pinnum" dominant-baseline="central">2</text><text x="170" y="62" text-anchor="end" class="pinlab" dominant-baseline="central">RA0/AN0</text><rect x="360" y="56" width="22" height="12" rx="2" class="pin prog"/><text x="344" y="62" text-anchor="end" class="pinnum" dominant-baseline="central">39</text><text x="390" y="62" text-anchor="start" class="pinlab" dominant-baseline="central">RB6/PGC</text><rect x="178" y="78" width="22" height="12" rx="2" class="pin off"/><text x="210" y="84" text-anchor="start" class="pinnum" dominant-baseline="central">3</text><text x="170" y="84" text-anchor="end" class="pinoff" dominant-baseline="central">RA1</text><rect x="360" y="78" width="22" height="12" rx="2" class="pin off"/><text x="344" y="84" text-anchor="end" class="pinnum" dominant-baseline="central">38</text><text x="390" y="84" text-anchor="start" class="pinoff" dominant-baseline="central">RB5</text><rect x="178" y="100" width="22" height="12" rx="2" class="pin off"/><text x="210" y="106" text-anchor="start" class="pinnum" dominant-baseline="central">4</text><text x="170" y="106" text-anchor="end" class="pinoff" dominant-baseline="central">RA2</text><rect x="360" y="100" width="22" height="12" rx="2" class="pin off"/><text x="344" y="106" text-anchor="end" class="pinnum" dominant-baseline="central">37</text><text x="390" y="106" text-anchor="start" class="pinoff" dominant-baseline="central">RB4</text><rect x="178" y="122" width="22" height="12" rx="2" class="pin off"/><text x="210" y="128" text-anchor="start" class="pinnum" dominant-baseline="central">5</text><text x="170" y="128" text-anchor="end" class="pinoff" dominant-baseline="central">RA3/VREF+</text><rect x="360" y="122" width="22" height="12" rx="2" class="pin prog"/><text x="344" y="128" text-anchor="end" class="pinnum" dominant-baseline="central">36</text><text x="390" y="128" text-anchor="start" class="pinlab" dominant-baseline="central">RB3/PGM</text><rect x="178" y="144" width="22" height="12" rx="2" class="pin off"/><text x="210" y="150" text-anchor="start" class="pinnum" dominant-baseline="central">6</text><text x="170" y="150" text-anchor="end" class="pinoff" dominant-baseline="central">RA4</text><rect x="360" y="144" width="22" height="12" rx="2" class="pin off"/><text x="344" y="150" text-anchor="end" class="pinnum" dominant-baseline="central">35</text><text x="390" y="150" text-anchor="start" class="pinoff" dominant-baseline="central">RB2</text><rect x="178" y="166" width="22" height="12" rx="2" class="pin off"/><text x="210" y="172" text-anchor="start" class="pinnum" dominant-baseline="central">7</text><text x="170" y="172" text-anchor="end" class="pinoff" dominant-baseline="central">RA5</text><rect x="360" y="166" width="22" height="12" rx="2" class="pin sig"/><text x="344" y="172" text-anchor="end" class="pinnum" dominant-baseline="central">34</text><text x="390" y="172" text-anchor="start" class="pinlab" dominant-baseline="central">RB1</text><rect x="178" y="188" width="22" height="12" rx="2" class="pin off"/><text x="210" y="194" text-anchor="start" class="pinnum" dominant-baseline="central">8</text><text x="170" y="194" text-anchor="end" class="pinoff" dominant-baseline="central">RE0</text><rect x="360" y="188" width="22" height="12" rx="2" class="pin sig"/><text x="344" y="194" text-anchor="end" class="pinnum" dominant-baseline="central">33</text><text x="390" y="194" text-anchor="start" class="pinlab" dominant-baseline="central">RB0</text><rect x="178" y="210" width="22" height="12" rx="2" class="pin off"/><text x="210" y="216" text-anchor="start" class="pinnum" dominant-baseline="central">9</text><text x="170" y="216" text-anchor="end" class="pinoff" dominant-baseline="central">RE1</text><rect x="360" y="210" width="22" height="12" rx="2" class="pin p5"/><text x="344" y="216" text-anchor="end" class="pinnum" dominant-baseline="central">32</text><text x="390" y="216" text-anchor="start" class="pinlab" dominant-baseline="central">VDD</text><rect x="178" y="232" width="22" height="12" rx="2" class="pin off"/><text x="210" y="238" text-anchor="start" class="pinnum" dominant-baseline="central">10</text><text x="170" y="238" text-anchor="end" class="pinoff" dominant-baseline="central">RE2</text><rect x="360" y="232" width="22" height="12" rx="2" class="pin gnd"/><text x="344" y="238" text-anchor="end" class="pinnum" dominant-baseline="central">31</text><text x="390" y="238" text-anchor="start" class="pinlab" dominant-baseline="central">VSS</text><rect x="178" y="254" width="22" height="12" rx="2" class="pin p5"/><text x="210" y="260" text-anchor="start" class="pinnum" dominant-baseline="central">11</text><text x="170" y="260" text-anchor="end" class="pinlab" dominant-baseline="central">VDD</text><rect x="360" y="254" width="22" height="12" rx="2" class="pin off"/><text x="344" y="260" text-anchor="end" class="pinnum" dominant-baseline="central">30</text><text x="390" y="260" text-anchor="start" class="pinoff" dominant-baseline="central">RD7</text><rect x="178" y="276" width="22" height="12" rx="2" class="pin gnd"/><text x="210" y="282" text-anchor="start" class="pinnum" dominant-baseline="central">12</text><text x="170" y="282" text-anchor="end" class="pinlab" dominant-baseline="central">VSS</text><rect x="360" y="276" width="22" height="12" rx="2" class="pin off"/><text x="344" y="282" text-anchor="end" class="pinnum" dominant-baseline="central">29</text><text x="390" y="282" text-anchor="start" class="pinoff" dominant-baseline="central">RD6</text><rect x="178" y="298" width="22" height="12" rx="2" class="pin sig"/><text x="210" y="304" text-anchor="start" class="pinnum" dominant-baseline="central">13</text><text x="170" y="304" text-anchor="end" class="pinlab" dominant-baseline="central">OSC1</text><rect x="360" y="298" width="22" height="12" rx="2" class="pin off"/><text x="344" y="304" text-anchor="end" class="pinnum" dominant-baseline="central">28</text><text x="390" y="304" text-anchor="start" class="pinoff" dominant-baseline="central">RD5</text><rect x="178" y="320" width="22" height="12" rx="2" class="pin sig"/><text x="210" y="326" text-anchor="start" class="pinnum" dominant-baseline="central">14</text><text x="170" y="326" text-anchor="end" class="pinlab" dominant-baseline="central">OSC2</text><rect x="360" y="320" width="22" height="12" rx="2" class="pin off"/><text x="344" y="326" text-anchor="end" class="pinnum" dominant-baseline="central">27</text><text x="390" y="326" text-anchor="start" class="pinoff" dominant-baseline="central">RD4</text><rect x="178" y="342" width="22" height="12" rx="2" class="pin off"/><text x="210" y="348" text-anchor="start" class="pinnum" dominant-baseline="central">15</text><text x="170" y="348" text-anchor="end" class="pinoff" dominant-baseline="central">RC0</text><rect x="360" y="342" width="22" height="12" rx="2" class="pin ser"/><text x="344" y="348" text-anchor="end" class="pinnum" dominant-baseline="central">26</text><text x="390" y="348" text-anchor="start" class="pinlab" dominant-baseline="central">RC7/RX</text><rect x="178" y="364" width="22" height="12" rx="2" class="pin off"/><text x="210" y="370" text-anchor="start" class="pinnum" dominant-baseline="central">16</text><text x="170" y="370" text-anchor="end" class="pinoff" dominant-baseline="central">RC1</text><rect x="360" y="364" width="22" height="12" rx="2" class="pin ser"/><text x="344" y="370" text-anchor="end" class="pinnum" dominant-baseline="central">25</text><text x="390" y="370" text-anchor="start" class="pinlab" dominant-baseline="central">RC6/TX</text><rect x="178" y="386" width="22" height="12" rx="2" class="pin off"/><text x="210" y="392" text-anchor="start" class="pinnum" dominant-baseline="central">17</text><text x="170" y="392" text-anchor="end" class="pinoff" dominant-baseline="central">RC2</text><rect x="360" y="386" width="22" height="12" rx="2" class="pin off"/><text x="344" y="392" text-anchor="end" class="pinnum" dominant-baseline="central">24</text><text x="390" y="392" text-anchor="start" class="pinoff" dominant-baseline="central">RC5</text><rect x="178" y="408" width="22" height="12" rx="2" class="pin off"/><text x="210" y="414" text-anchor="start" class="pinnum" dominant-baseline="central">18</text><text x="170" y="414" text-anchor="end" class="pinoff" dominant-baseline="central">RC3</text><rect x="360" y="408" width="22" height="12" rx="2" class="pin off"/><text x="344" y="414" text-anchor="end" class="pinnum" dominant-baseline="central">23</text><text x="390" y="414" text-anchor="start" class="pinoff" dominant-baseline="central">RC4</text><rect x="178" y="430" width="22" height="12" rx="2" class="pin off"/><text x="210" y="436" text-anchor="start" class="pinnum" dominant-baseline="central">19</text><text x="170" y="436" text-anchor="end" class="pinoff" dominant-baseline="central">RD0</text><rect x="360" y="430" width="22" height="12" rx="2" class="pin off"/><text x="344" y="436" text-anchor="end" class="pinnum" dominant-baseline="central">22</text><text x="390" y="436" text-anchor="start" class="pinoff" dominant-baseline="central">RD3</text><rect x="178" y="452" width="22" height="12" rx="2" class="pin off"/><text x="210" y="458" text-anchor="start" class="pinnum" dominant-baseline="central">20</text><text x="170" y="458" text-anchor="end" class="pinoff" dominant-baseline="central">RD1</text><rect x="360" y="452" width="22" height="12" rx="2" class="pin off"/><text x="344" y="458" text-anchor="end" class="pinnum" dominant-baseline="central">21</text><text x="390" y="458" text-anchor="start" class="pinoff" dominant-baseline="central">RD2</text></svg>
+      <figcaption>Vista superior del PIC. El pin 1 está junto a la muesca. Los pines en color son los que usarás.</figcaption>
+    </figure>
+    <figure class="figure small">
+      <svg viewBox="0 0 480 214" role="img" aria-labelledby="qt"><title id="qt">Orientación del LM35, LED y capacitor electrolítico</title><path d="M22 30 h116 v70 a58 14 0 0 1 -116 0 Z" class="part"/><text x="80" y="62" text-anchor="middle" class="partn" dominant-baseline="central">LM35</text><text x="80" y="82" text-anchor="middle" class="pinl" dominant-baseline="central">cara plana</text><line x1="40" y1="112" x2="40" y2="160" class="leg p5"/><text x="40" y="176" text-anchor="middle" class="pinl" dominant-baseline="central">+5 V</text><line x1="80" y1="112" x2="80" y2="160" class="leg ana"/><text x="80" y="176" text-anchor="middle" class="pinl" dominant-baseline="central">Vout</text><line x1="120" y1="112" x2="120" y2="160" class="leg gnd"/><text x="120" y="176" text-anchor="middle" class="pinl" dominant-baseline="central">GND</text><text x="80" y="200" text-anchor="middle" class="note" dominant-baseline="central">De izquierda a derecha</text><ellipse cx="250" cy="55" rx="22" ry="24" class="part"/><line x1="240" y1="78" x2="240" y2="168" class="leg sig"/><line x1="260" y1="78" x2="260" y2="148" class="leg gnd"/><text x="240" y="184" text-anchor="end" class="pinl" dominant-baseline="central">ánodo (+)</text><text x="262" y="164" text-anchor="start" class="pinl" dominant-baseline="central">cátodo (−)</text><text x="250" y="200" text-anchor="middle" class="note" dominant-baseline="central">Pata larga al resistor</text><rect x="372" y="30" width="56" height="58" rx="8" class="part"/><rect x="414" y="30" width="14" height="58" class="stripe"/><text x="421" y="59" text-anchor="middle" class="stripetxt" dominant-baseline="central">−</text><line x1="388" y1="88" x2="388" y2="168" class="leg p5"/><line x1="412" y1="88" x2="412" y2="148" class="leg gnd"/><text x="386" y="184" text-anchor="end" class="pinl" dominant-baseline="central">+ (larga)</text><text x="414" y="164" text-anchor="start" class="pinl" dominant-baseline="central">− (franja)</text><text x="400" y="200" text-anchor="middle" class="note" dominant-baseline="central">10 µF y 47 µF</text></svg>
+      <figcaption>Tres componentes tienen polaridad. Conectarlos al revés los daña: el LM35 invertido se calienta en segundos.</figcaption>
+    </figure>
+  </section>
+
+  <section class="step" id="paso1" data-title="Alimentación" data-check>
+    <div class="stephead"><span class="bignum">1</span><h2>Chip y alimentación</h2></div>
+    <p>Coloca el PIC sobre el canal central del protoboard con la muesca hacia arriba. Así el pin 1 queda arriba a la izquierda. Une los rieles de ambos lados: rojo con rojo y azul con azul. En esta guía el riel rojo es +5 V y el azul es GND.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Desde</th><th>Hasta</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw r5"></span>Pin 11 (VDD)</td><td>Riel +5 V</td><td></td></tr>
+        <tr><td><span class="sw gnd"></span>Pin 12 (VSS)</td><td>Riel GND</td><td></td></tr>
+        <tr><td><span class="sw r5"></span>Pin 32 (VDD)</td><td>Riel +5 V</td><td>Ambos pares son obligatorios</td></tr>
+        <tr><td><span class="sw gnd"></span>Pin 31 (VSS)</td><td>Riel GND</td><td></td></tr>
+        <tr><td>100 nF</td><td>Entre pines 11 y 12</td><td>Lo más pegado al chip</td></tr>
+        <tr><td>100 nF</td><td>Entre pines 32 y 31</td><td>Lo más pegado al chip</td></tr>
+        <tr><td>10 µF</td><td>Entre rieles</td><td>Pata larga (+) a +5 V, franja a GND</td></tr>
+      </tbody>
+    </table></div>
+    <label class="check"><input type="checkbox"> <span>Revisé con el multímetro (en continuidad) que el pin 11 llega al riel +5 V, el pin 12 al riel GND, y que no hay corto entre +5 V y GND.</span></label>
+  </section>
+
+  <section class="step" id="paso2" data-title="Reloj y reset" data-check>
+    <div class="stephead"><span class="bignum">2</span><h2>Cristal, reset y pin de programación</h2></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Componente</th><th>Conexión</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw sig"></span>Cristal 20 MHz</td><td>Entre pines 13 y 14</td><td>No tiene polaridad</td></tr>
+        <tr><td>22 pF</td><td>Pin 13 a GND</td><td></td></tr>
+        <tr><td>22 pF</td><td>Pin 14 a GND</td><td></td></tr>
+        <tr><td>10 kΩ</td><td>Pin 1 (MCLR) a +5 V</td><td>Sin ella el PIC queda en reset</td></tr>
+        <tr><td>10 kΩ</td><td>Pin 36 (RB3/PGM) a GND</td><td>Se queda siempre puesta</td></tr>
+      </tbody>
+    </table></div>
+    <div class="warn"><p>La resistencia del pin 36 evita que el PIC entre en modo de programación por accidente. Con <code>LVP = ON</code> (necesario para programar con Arduino y compatible con el PICkit), ese pin no puede quedar al aire.</p></div>
+    <p>Mantén el cristal y sus capacitores muy cerca de los pines 13 y 14. Cables largos ahí pueden hacer que el reloj no arranque.</p>
+    <label class="check"><input type="checkbox"> <span>Cristal y sus dos capacitores colocados, 10 kΩ en el pin 1 hacia +5 V y 10 kΩ en el pin 36 hacia GND.</span></label>
+  </section>
+
+  <section class="step" id="paso3" data-title="LED" data-check>
+    <div class="stephead"><span class="bignum">3</span><h2>LED de prueba y de alarma</h2></div>
+    <p>Cada LED va en serie con su resistencia: pin del PIC → 330 Ω → pata larga del LED → pata corta a GND.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Pin</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw sig"></span>Pin 33 (RB0)</td><td>Primero, prueba de parpadeo. Después indica que el PIC está muestreando.</td></tr>
+        <tr><td><span class="sw sig"></span>Pin 34 (RB1)</td><td>Alarma: se enciende si la temperatura sale del rango definido.</td></tr>
+      </tbody>
+    </table></div>
+    <label class="check"><input type="checkbox"> <span>Los dos LED están con su resistencia de 330 Ω y la pata corta a GND.</span></label>
+  </section>
+
+  <section class="step" id="paso4" data-title="Programar" data-check>
+    <div class="stephead"><span class="bignum">4</span><h2>Programar el PIC</h2></div>
+    <p>Elige una de las dos opciones según lo que tengas. En ambos casos, primero compila en MPLAB X el programa de prueba del LED. Tu firmware debe incluir esta configuración:</p>
+<pre><code>#pragma config FOSC = HS, WDTE = OFF, PWRTE = ON, BOREN = ON
+#pragma config LVP = ON, CPD = OFF, WRT = OFF, CP = OFF</code></pre>
+    <p>Con <code>LVP = ON</code> puedes programar el chip con cualquiera de las dos opciones. Si grabas con <code>LVP = OFF</code>, el Arduino ya no podrá reprogramarlo y solo funcionará el PICkit.</p>
+    <div class="tabs" role="tablist" aria-label="Opción de programación">
+      <button role="tab" id="tab-pk" aria-controls="panel-pk" aria-selected="true">Con PICkit 3 o 4</button>
+      <button role="tab" id="tab-ard" aria-controls="panel-ard" aria-selected="false" tabindex="-1">Con Arduino Uno</button>
+    </div>
+
+    <div role="tabpanel" id="panel-pk" aria-labelledby="tab-pk" class="panel">
+      <p>El PICkit tiene un conector de 6 pines. El pin 1 está marcado con un triángulo en la carcasa.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>PICkit</th><th>PIC16F877A</th><th>Señal</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sw prog"></span>1</td><td>Pin 1</td><td>VPP/MCLR</td></tr>
+          <tr><td><span class="sw r5"></span>2</td><td>Riel +5 V</td><td>VDD</td></tr>
+          <tr><td><span class="sw gnd"></span>3</td><td>Riel GND</td><td>GND</td></tr>
+          <tr><td><span class="sw prog"></span>4</td><td>Pin 40</td><td>PGD</td></tr>
+          <tr><td><span class="sw prog"></span>5</td><td>Pin 39</td><td>PGC</td></tr>
+          <tr><td>6</td><td>Sin conectar</td><td>PGM, no se usa</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p>Deja la resistencia de 10 kΩ entre el pin 1 y +5 V. Al programar, el PICkit pone unos 13 V en ese pin, y la resistencia evita que ese voltaje llegue al riel de +5 V. Nunca conectes el pin 1 directo a +5 V.</p></div>
+      <h3>Alimentación</h3>
+      <p>Usa una sola fuente. Si quieres que el PICkit alimente el circuito, desconecta el 5 V del HW-409 y en MPLAB X activa la opción en <em>Project Properties</em> → tu PICkit → categoría <em>Power</em> → <em>Power target circuit from PICkit</em>, con 5.0 V. Si prefieres alimentar con el HW-409, deja esa opción desactivada.</p>
+      <h3>Grabar</h3>
+      <ol class="do">
+        <li>En <em>Project Properties</em>, elige tu PICkit como herramienta de hardware.</li>
+        <li>Pulsa <em>Make and Program Device</em> (el ícono del chip con la flecha verde).</li>
+        <li>La ventana de salida debe terminar con un mensaje de programación y verificación completas.</li>
+      </ol>
+      <p>Puedes dejar el PICkit conectado mientras pruebas; los pines 39 y 40 no se usan para nada más. Si MPLAB X no reconoce tu PICkit 3, prueba grabando el <code>.hex</code> con MPLAB IPE, que se instala junto con MPLAB X.</p>
+    </div>
+
+    <div role="tabpanel" id="panel-ard" aria-labelledby="tab-ard" class="panel" hidden>
+      <p>Antes de este paso, carga <code>ZEPPP.ino</code> en el Arduino desde el IDE de Arduino y ten instalado Java.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Arduino Uno</th><th>PIC16F877A</th><th>Señal</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sw prog"></span>D9</td><td>Pin 36</td><td>PGM</td></tr>
+          <tr><td><span class="sw prog"></span>D8</td><td>Pin 39</td><td>PGC</td></tr>
+          <tr><td><span class="sw prog"></span>D7</td><td>Pin 40</td><td>PGD</td></tr>
+          <tr><td><span class="sw prog"></span>D6</td><td>Pin 1</td><td>MCLR</td></tr>
+          <tr><td><span class="sw gnd"></span>GND</td><td>Riel GND</td><td>Tierra común</td></tr>
+          <tr><td><span class="sw r5"></span>5V</td><td>Riel +5 V</td><td>Alimenta el PIC al programar</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tip"><p>Mientras programas, el HW-409 no debe estar alimentando el circuito. Desconecta su cable de 5 V o desconéctalo del USB para no tener dos fuentes al mismo tiempo.</p></div>
+      <h3>Grabar y verificar</h3>
+      <p>En la terminal de Windows, dentro de la carpeta donde está <code>zeppp-cli.jar</code> (cambia <code>COM3</code> por el puerto de tu Arduino):</p>
+<pre><code>java -jar zeppp-cli.jar -c COM3 -wait 2000 -i prueba_led.hex -p
+java -jar zeppp-cli.jar -c COM3 -wait 2000 -i prueba_led.hex -va</code></pre>
+      <p>El primer comando borra y graba. El segundo comprueba que lo grabado coincide con el archivo. Después desconecta los cables de D6 a D9, el 5V y el GND del Arduino. La resistencia del pin 36 a GND se queda.</p>
+    </div>
+    <label class="check"><input type="checkbox"> <span>La grabación terminó sin errores y, al alimentar el circuito, el LED de RB0 parpadea. Eso confirma que el PIC, el cristal y el reset funcionan.</span></label>
+  </section>
+
+  <section class="step" id="paso5" data-title="Serial" data-check>
+    <div class="stephead"><span class="bignum">5</span><h2>Comunicación con la PC (HW-409)</h2></div>
+    <p>La comunicación es de un solo sentido: el PIC envía y la PC recibe. El TXD del HW-409 no se conecta porque entrega 3.3 V, poco para la entrada RX del PIC a 5 V.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>HW-409</th><th>Protoboard</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw ser"></span>RXD</td><td>Pin 25 (RC6/TX)</td><td>Única línea de datos</td></tr>
+        <tr><td><span class="sw gnd"></span>GND</td><td>Riel GND</td><td>Obligatoria</td></tr>
+        <tr><td><span class="sw r5"></span>5V</td><td>Riel +5 V</td><td>Alimenta todo en operación normal</td></tr>
+        <tr><td>TXD</td><td>Sin conectar</td><td></td></tr>
+        <tr><td>10 kΩ (opcional)</td><td>Pin 26 a +5 V</td><td>Evita que RX quede flotando</td></tr>
+      </tbody>
+    </table></div>
+    <p>Graba un programa que envíe un texto fijo cada segundo y ábrelo en PuTTY: tipo de conexión Serial, el COM del HW-409 y 9600 baudios. Esta captura sirve como evidencia de la comunicación en tu guía.</p>
+    <label class="check"><input type="checkbox"> <span>PuTTY muestra el texto del PIC, legible y sin caracteres extraños.</span></label>
+  </section>
+
+  <section class="step" id="paso6" data-title="Sensor" data-check>
+    <div class="stephead"><span class="bignum">6</span><h2>Sensor LM35 y filtro</h2></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Desde</th><th>Hasta</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw r5"></span>LM35 pata izquierda</td><td>Riel +5 V</td><td>Cara plana hacia ti</td></tr>
+        <tr><td><span class="sw gnd"></span>LM35 pata derecha</td><td>Riel GND</td><td></td></tr>
+        <tr><td><span class="sw ana"></span>LM35 pata central</td><td>Resistencia de 1 kΩ</td><td>Vout</td></tr>
+        <tr><td><span class="sw ana"></span>Otro extremo del 1 kΩ</td><td>Pin 2 (RA0/AN0)</td><td>Este punto es el nodo filtrado</td></tr>
+        <tr><td>47 µF</td><td>Nodo filtrado a GND</td><td>Franja (−) a GND</td></tr>
+      </tbody>
+    </table></div>
+    <p>El filtro RC tiene una frecuencia de corte de unos 3.4 Hz, por debajo de la mitad de la frecuencia de muestreo (10 Hz). Actúa como filtro antialiasing.</p>
+    <div class="warn"><p>Si el LM35 se calienta al tocarlo, está invertido. Desconecta la alimentación de inmediato y gíralo.</p></div>
+    <p>Con el circuito alimentado, mide con el multímetro el voltaje entre el pin 2 y GND. Debe ser la temperatura ambiente dividida para 100: unos 0.20 V a 20 °C o 0.25 V a 25 °C.</p>
+    <label class="check"><input type="checkbox"> <span>El voltaje en el pin 2 corresponde a la temperatura del termómetro de referencia.</span></label>
+  </section>
+
+  <section class="step" id="paso7" data-title="Fallas comunes" data-check>
+    <div class="stephead"><span class="bignum">7</span><h2>Fallas comunes</h2></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Síntoma</th><th>Qué revisar</th></tr></thead>
+      <tbody>
+        <tr><td>MPLAB X no encuentra el PIC con el PICkit</td><td>Que el pin 1 del PICkit (triángulo) vaya al pin 1 del PIC, que el circuito tenga alimentación (del PICkit o del HW-409) y que la tierra sea común.</td></tr>
+        <tr><td>ZEPPP no detecta el PIC</td><td>El cable de D9 al pin 36, la tierra común entre Arduino y protoboard, y que agregaste <code>-wait 2000</code>. Si el chip fue usado antes con <code>LVP = OFF</code>, solo un PICkit puede programarlo.</td></tr>
+        <tr><td>El LED no parpadea</td><td>Que el pin 1 tenga 5 V, que el cristal y sus capacitores estén cerca de los pines 13 y 14, y que el firmware use <code>FOSC = HS</code>.</td></tr>
+        <tr><td>No aparece el puerto COM</td><td>El driver CP210x para el HW-409, o el CH340 si tu Arduino es un clon.</td></tr>
+        <tr><td>PuTTY muestra caracteres raros</td><td>Que PuTTY esté a 9600 baudios y que <code>_XTAL_FREQ</code> en el firmware sea 20000000, igual al cristal.</td></tr>
+        <tr><td>PuTTY no muestra nada</td><td>Que el pin 25 vaya al RXD del HW-409 (no al TXD) y que la tierra sea común.</td></tr>
+        <tr><td>Temperatura absurda o fija</td><td>La orientación del LM35, el voltaje en el pin 2 con el multímetro, y que el canal del ADC en el firmware sea AN0.</td></tr>
+      </tbody>
+    </table></div>
+    <label class="check"><input type="checkbox"> <span>El circuito completo funciona y está listo para conectarse a la aplicación en C#.</span></label>
+  </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var KEY="guia-pic-temp-v1", state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){state={};}
+  var steps=[].slice.call(document.querySelectorAll("section.step"));
+  var nav=document.getElementById("nav");
+  var checkable=steps.filter(function(s){return s.hasAttribute("data-check");});
+  steps.forEach(function(s,i){
+    var li=document.createElement("li"),a=document.createElement("a");
+    a.href="#"+s.id; a.innerHTML='<span class="n">'+i+'</span><span>'+s.getAttribute("data-title")+'</span>';
+    a.id="nav-"+s.id; li.appendChild(a); nav.appendChild(li);
+    var cb=s.querySelector(".check input");
+    if(cb){
+      cb.checked=!!state[s.id];
+      cb.addEventListener("change",function(){
+        state[s.id]=cb.checked;
+        try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+        update();
+      });
+    }
+  });
+  function update(){
+    var done=0;
+    checkable.forEach(function(s){
+      var on=!!state[s.id]; if(on)done++;
+      s.classList.toggle("done",on);
+      document.getElementById("nav-"+s.id).classList.toggle("done",on);
+    });
+    document.getElementById("ptext").textContent=done+" de "+checkable.length+" pasos";
+    document.getElementById("pbar").style.width=(100*done/checkable.length)+"%";
+  }
+  update();
+  var tabs=[].slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(tab,focus){
+    tabs.forEach(function(t){
+      var on=t===tab; t.setAttribute("aria-selected",on); t.tabIndex=on?0:-1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden=!on;
+    });
+    if(focus)tab.focus();
+    try{localStorage.setItem(KEY+"-tab",tab.id);}catch(e){}
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener("click",function(){select(t);});
+    t.addEventListener("keydown",function(e){
+      if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();select(tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length],true);}
+    });
+  });
+  try{var saved=localStorage.getItem(KEY+"-tab");if(saved&&document.getElementById(saved))select(document.getElementById(saved));}catch(e){}
+})();
+</script>
+</body>
+</html>

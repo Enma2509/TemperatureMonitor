@@ -1,0 +1,256 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Software para programar el PIC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: guía técnica de instalación, para seguir paso a paso
+   IDEA la cadena real: código → compilador → .hex → software → programador → PIC
+   PICTURE la cadena dibujada en estaciones, cada una marcada "ya lo tienes" o "falta"
+   COLOUR fondo claro verdoso de la guía de armado, tinta oscura, verde = listo, ámbar = falta, rojo = alerta
+   TYPE Archivo estrecha para títulos + Atkinson Hyperlegible para texto
+   LAYOUT laptop: título y cadena arriba a todo el ancho, luego tabla de descargas y pasos con índice lateral; teléfono: todo en una columna */
+:root{color-scheme:light dark;
+--bg:light-dark(#F1F3EF,#141819);--sheet:light-dark(#FFFFFF,#1C2123);--ink:light-dark(#1D2427,#E4E8E5);--muted:light-dark(#4F5A5C,#A3ADAB);--line:light-dark(#CDD3CE,#343B3D);
+--ok:light-dark(#2B8150,#5CC18A);--oktint:light-dark(#E2F1E7,#1B2E23);--todo:light-dark(#A15C07,#E8A64A);--todotint:light-dark(#FBEFD9,#33281A);
+--bad:light-dark(#B42F28,#E8665E);--blue:light-dark(#2C67A8,#6DA2DD);--chip:light-dark(#2B3033,#0D1011);--chipink:#E9ECEA;--tint:light-dark(#E6EBE5,#232A2C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Archivo","Arial Narrow",system-ui,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,4.6vw,3.1rem);font-weight:800;font-stretch:78%}
+h2{font-size:1.6rem;font-weight:700;font-stretch:85%}
+h3{font-size:1.08rem;font-weight:700;margin:1.2rem 0 .4rem}
+p{margin:.55rem 0;max-width:68ch}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:var(--tint);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--chip);color:var(--chipink);padding:.9rem 1rem;border-radius:8px;overflow-x:auto;font-size:.86rem;margin:.6rem 0}
+pre code{background:none;padding:0;color:inherit}
+.sub{color:var(--muted);font-size:1.12rem;margin-top:.6rem}
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:28px;align-items:stretch}
+.st{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;margin-right:26px;display:flex;flex-direction:column;gap:4px}
+.st:last-child{margin-right:0}
+.st:not(:last-child)::after{content:"";position:absolute;right:-22px;top:50%;width:18px;height:2px;background:var(--muted)}
+.st:not(:last-child)::before{content:"";position:absolute;right:-23px;top:calc(50% - 5px);border:6px solid transparent;border-left:7px solid var(--muted);border-right:0}
+.st b{font-family:"Archivo",sans-serif;font-stretch:85%;font-size:1.08rem;line-height:1.15}
+.st span{color:var(--muted);font-size:.9rem;line-height:1.35}
+.st.ok{border-color:var(--ok);box-shadow:inset 0 4px 0 var(--ok)}
+.st.todo{border-color:var(--todo);box-shadow:inset 0 4px 0 var(--todo)}
+.pill{display:inline-block;align-self:flex-start;font-size:.8rem;font-weight:700;padding:2px 9px;border-radius:99px;margin-top:auto}
+.ok .pill,.pill.ok{background:var(--oktint);color:var(--ok)}
+.todo .pill,.pill.todo{background:var(--todotint);color:var(--todo)}
+.pill.no{background:var(--tint);color:var(--muted)}
+.legend{color:var(--muted);font-size:.92rem;margin-top:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem;background:var(--sheet);border:1px solid var(--line);border-radius:10px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.84rem;color:var(--muted);font-weight:700}
+tr:last-child td{border-bottom:0}
+td b{white-space:nowrap}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:40px}
+nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start}
+nav ol{list-style:none;margin:0;padding:0}
+nav a{display:flex;gap:10px;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:.96rem}
+nav a:hover{background:var(--tint)}
+nav .n{font-family:"Archivo",sans-serif;font-weight:700;color:var(--muted);min-width:1.1em}
+nav a.done .n{color:var(--ok)}
+.prog{margin-top:12px;font-size:.88rem;color:var(--muted)}
+.bar{height:6px;background:var(--tint);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+section.step{padding:28px 0;border-top:1px solid var(--line)}
+section.step:first-of-type{border-top:0;padding-top:4px}
+.head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.num{font-family:"Archivo",sans-serif;font-weight:800;font-stretch:75%;font-size:2.6rem;line-height:1;color:var(--line)}
+.done .num{color:var(--ok)}
+ol.do{padding-left:1.3rem;margin:.5rem 0}
+ol.do li{margin-bottom:6px;max-width:68ch}
+.warn,.tip{padding:8px 14px;margin:12px 0;background:var(--sheet);border-left:4px solid var(--bad);border-radius:0}
+.tip{border-left-color:var(--blue)}
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border-radius:8px;padding:12px 14px;margin-top:14px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--ok);flex:none}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr);gap:0}nav{position:static;margin-bottom:16px}nav ol{display:flex;overflow-x:auto;gap:2px}nav a{white-space:nowrap}}
+@media(max-width:760px){.chain{grid-template-columns:minmax(0,1fr)}.st{margin-right:0;margin-bottom:22px}.st:last-child{margin-bottom:0}.st:not(:last-child)::after{right:auto;left:28px;top:auto;bottom:-18px;width:2px;height:14px}.st:not(:last-child)::before{right:auto;left:23px;top:auto;bottom:-23px;border:6px solid transparent;border-top:7px solid var(--muted);border-bottom:0}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 8px}.stack td::before{content:attr(data-l);color:var(--muted);font-size:.8rem;flex:none}}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <h1>Software para programar el PIC16F877A</h1>
+    <p class="sub">Qué instalar y en qué orden para pasar tu código al PIC con el programador apmelectronica de zócalo ZIF.</p>
+    <div class="chain" aria-label="Cadena de programación">
+      <div class="st ok"><b>main.c</b><span>Tu código en C</span><em class="pill">Ya lo tienes</em></div>
+      <div class="st ok"><b>MPLAB X + XC8</b><span>Compilan el código con Mayús+F11</span><em class="pill">Ya lo tienes</em></div>
+      <div class="st ok"><b>Archivo .hex</b><span>Resultado de la compilación</span><em class="pill">Ya lo tienes</em></div>
+      <div class="st todo"><b>PICkit 2 v2.61</b><span>Envía el .hex al programador. Necesita .NET 3.5</span><em class="pill">Falta</em></div>
+      <div class="st todo"><b>Programador + PIC</b><span>Graba el chip en el zócalo ZIF</span><em class="pill">Falta probar</em></div>
+    </div>
+    <p class="legend">XC8 no tiene ícono propio: trabaja dentro de MPLAB X cada vez que compilas. Las casillas que desmarcaste al terminar la instalación de MPLAB X no afectan nada.</p>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Lista de descargas</h2>
+    <p>Para programar el PIC solo necesitas estas cuatro cosas. Las dos primeras ya están instaladas.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Programa</th><th>Para qué sirve</th><th>Dónde se consigue</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Programa"><b>MPLAB X IDE v6.35</b></td><td data-l="Para qué">Escribir el código y compilarlo</td><td data-l="Dónde"><a href="https://www.microchip.com/mplab">microchip.com/mplab</a></td><td data-l="Estado"><span class="pill ok">Instalado</span></td></tr>
+        <tr><td data-l="Programa"><b>XC8 v4.00</b></td><td data-l="Para qué">Compilador que genera el .hex</td><td data-l="Dónde"><a href="https://www.microchip.com/en-us/tools-resources/develop/mplab-xc-compilers/xc8">Página de XC8</a></td><td data-l="Estado"><span class="pill ok">Instalado</span></td></tr>
+        <tr><td data-l="Programa"><b>.NET Framework 3.5</b></td><td data-l="Para qué">Lo necesita PICkit 2 para abrir</td><td data-l="Dónde">Ya viene en Windows: solo se activa (paso 4)</td><td data-l="Estado"><span class="pill todo">Activar</span></td></tr>
+        <tr><td data-l="Programa"><b>PICkit 2 v2.61</b></td><td data-l="Para qué">Grabar el .hex en el PIC</td><td data-l="Dónde"><a href="https://www.microchip.com/en-us/development-tool/pg164120">Página del PICkit 2</a>: «PICkit 2 V2.61 Install with .NET Framework A»</td><td data-l="Estado"><span class="pill todo">Instalar</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="warn"><p><b>No descargues .NET 10 ni .NET 11.</b> Son otra tecnología y PICkit 2 no los usa. Tampoco te sirve MPLAB IPE: solo funciona con programadores oficiales de Microchip.</p></div>
+  </div>
+</section>
+
+<div class="band" style="padding-top:0">
+<div class="wrap layout">
+  <nav aria-label="Pasos"><ol id="nav"></ol><div class="prog"><span id="ptext"></span><div class="bar"><i id="pbar"></i></div></div></nav>
+  <main>
+
+  <section class="step" id="s1" data-t="MPLAB X">
+    <div class="head"><span class="num">1</span><h2>MPLAB X</h2><span class="pill ok">Hecho</span></div>
+    <p>Ya está instalado. Al final de la instalación había casillas para descargar otros compiladores (XC8 v3.10, XC16, XC32). Desmarcarlas estuvo bien: instalaste XC8 v4.00 por separado, que es más nuevo.</p>
+    <label class="check"><input type="checkbox"> <span>MPLAB X abre sin problemas.</span></label>
+  </section>
+
+  <section class="step" id="s2" data-t="XC8">
+    <div class="head"><span class="num">2</span><h2>Compilador XC8</h2><span class="pill ok">Hecho</span></div>
+    <p>En el menú inicio solo aparecen «Uninstall MPLAB XC8 C Compiler» y «Compiler Manual». Es normal: XC8 no se abre como programa. Para comprobar que MPLAB X lo encuentra:</p>
+    <ol class="do">
+      <li>En MPLAB X, ve a <b>Tools → Options</b>.</li>
+      <li>Entra en <b>Embedded → Build Tools</b>.</li>
+      <li>Debe aparecer <code>XC8 (v4.00)</code> con la ruta <code>C:\Program Files\Microchip\xc8\v4.00\bin</code>.</li>
+    </ol>
+    <label class="check"><input type="checkbox"> <span>XC8 v4.00 aparece en Build Tools.</span></label>
+  </section>
+
+  <section class="step" id="s3" data-t="Compilar">
+    <div class="head"><span class="num">3</span><h2>Compilar y ubicar el .hex</h2><span class="pill ok">Hecho</span></div>
+    <p>Con el proyecto <code>Temperatura_PIC</code> abierto, pulsa <b>Mayús+F11</b> (Clean and Build). La ventana <em>Output</em> debe terminar en <b>BUILD SUCCESSFUL</b>. El archivo para grabar queda en:</p>
+<pre><code>C:\Users\vales\MPLABXProjects\Temperatura_PIC.X\dist\default\production\Temperatura_PIC.X.production.hex</code></pre>
+    <p>Las líneas «Loading code…» y «Loading completed» no graban el PIC; solo indican que MPLAB X leyó el archivo.</p>
+    <label class="check"><input type="checkbox"> <span>Encontré el archivo .hex en esa carpeta.</span></label>
+  </section>
+
+  <section class="step" id="s4" data-t=".NET 3.5">
+    <div class="head"><span class="num">4</span><h2>Activar .NET Framework 3.5</h2><span class="pill todo">Pendiente</span></div>
+    <p>El instalador de PICkit 2 pide «.NET Framework 2.0.50727». Esa versión viene dentro de .NET Framework 3.5, que Windows trae incluido pero desactivado.</p>
+    <ol class="do">
+      <li>Si el instalador de PICkit 2 muestra ese aviso, pulsa <b>No</b>. El botón <em>Yes</em> abre la página de .NET moderno, que no sirve.</li>
+      <li>En el menú inicio escribe <b>Activar o desactivar las características de Windows</b> y ábrelo.</li>
+      <li>Marca <b>.NET Framework 3.5 (incluye .NET 2.0 y 3.0)</b>. Basta con la casilla principal.</li>
+      <li>Pulsa <b>Aceptar</b> y elige <b>Permitir que Windows Update descargue los archivos</b>. Necesita internet y tarda unos minutos.</li>
+      <li>Reinicia si Windows lo pide.</li>
+    </ol>
+    <label class="check"><input type="checkbox"> <span>.NET Framework 3.5 quedó activado.</span></label>
+  </section>
+
+  <section class="step" id="s5" data-t="PICkit 2">
+    <div class="head"><span class="num">5</span><h2>Instalar PICkit 2</h2><span class="pill todo">Pendiente</span></div>
+    <ol class="do">
+      <li>En <b>Descargas</b>, haz clic derecho sobre <code>PICkit2v2.61.00SetupdotNETA</code> → <b>Extraer todo</b> → <b>Extraer</b>.</li>
+      <li>En la carpeta extraída, ejecuta <b>PICkit2Setup.msi</b>. No abras la subcarpeta con <code>dotnetfx</code>: es para Windows XP.</li>
+      <li>Si aparece «Windows protegió su PC», elige <b>Más información → Ejecutar de todas formas</b>.</li>
+      <li>Pulsa <b>Next</b> en todo, acepta la licencia, deja la carpeta por defecto y termina con <b>Close</b>.</li>
+    </ol>
+    <label class="check"><input type="checkbox"> <span>PICkit 2 se instaló sin el aviso de .NET.</span></label>
+  </section>
+
+  <section class="step" id="s6" data-t="Conectar">
+    <div class="head"><span class="num">6</span><h2>Conectar y detectar el PIC</h2><span class="pill todo">Pendiente</span></div>
+    <ol class="do">
+      <li>Levanta la palanca del zócalo ZIF. Coloca el PIC ocupando los 40 agujeros, con la <b>muesca hacia la palanca</b>, y baja la palanca.</li>
+      <li>Conecta el programador al USB. Debe encenderse el LED verde.</li>
+      <li>Abre <b>PICkit 2</b> desde el menú inicio.</li>
+      <li>Ve a <b>Tools → Check Communication</b>.</li>
+      <li>Si conecta pero no muestra el chip, elige <b>Device Family → Midrange → Standard</b> y repite <em>Check Communication</em>.</li>
+    </ol>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Mensaje</th><th>Qué significa</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Mensaje"><b>PICkit 2 found and connected</b> y <b>Device: PIC16F877A</b></td><td data-l="Significa">Todo listo. Sigue al paso 7.</td></tr>
+        <tr><td data-l="Mensaje"><b>PICkit 2 not found</b></td><td data-l="Significa">El programa no reconoce la placa. Revisa la tabla de problemas al final.</td></tr>
+        <tr><td data-l="Mensaje"><b>No device detected</b> o <b>Unknown</b></td><td data-l="Significa">Reconoce la placa pero no el chip: revisa la orientación del PIC y la palanca.</td></tr>
+      </tbody>
+    </table></div>
+    <label class="check"><input type="checkbox"> <span>PICkit 2 detecta el programador y el PIC16F877A.</span></label>
+  </section>
+
+  <section class="step" id="s7" data-t="Grabar">
+    <div class="head"><span class="num">7</span><h2>Grabar el .hex</h2><span class="pill todo">Pendiente</span></div>
+    <ol class="do">
+      <li><b>File → Import Hex</b> y abre el archivo del paso 3.</li>
+      <li>Pulsa <b>Write</b>. Espera el mensaje <b>Programming Successful</b> en verde.</li>
+      <li>Pulsa <b>Verify</b>. Debe decir <b>Verification Successful</b>.</li>
+    </ol>
+    <div class="tip"><p>Si sale un error de voltaje (<em>VDD Error</em>), marca <b>On</b> en el recuadro <em>VDD PICkit 2</em> para que el programador alimente el chip, y repite <em>Write</em>.</p></div>
+    <p>Cada vez que cambies el código: compilas en MPLAB X con Mayús+F11, en PICkit 2 vuelves a importar el .hex (o pulsas <b>File → Reload</b>) y pulsas <em>Write</em>.</p>
+    <label class="check"><input type="checkbox"> <span>Programming Successful y Verification Successful.</span></label>
+  </section>
+
+  <section class="step" id="s8" data-t="Probar">
+    <div class="head"><span class="num">8</span><h2>Probar en el protoboard</h2><span class="pill todo">Pendiente</span></div>
+    <ol class="do">
+      <li>Desconecta el USB del programador, levanta la palanca y saca el PIC parejo, sin doblar las patas.</li>
+      <li>Colócalo en el protoboard con el circuito de la guía de armado: alimentación, cristal de 20 MHz, 10 kΩ en el pin 1, 10 kΩ en el pin 36 y los LED en los pines 33 y 34.</li>
+      <li>Alimenta con el HW-409 conectado al USB.</li>
+    </ol>
+    <label class="check"><input type="checkbox"> <span>Los dos LED se alternan cada medio segundo.</span></label>
+  </section>
+
+  <section class="step" id="s9" data-t="Problemas">
+    <div class="head"><span class="num">9</span><h2>Problemas comunes</h2></div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Síntoma</th><th>Qué hacer</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Síntoma">Pide «.NET Framework 2.0.50727»</td><td data-l="Qué hacer">Pulsa No y haz el paso 4. Luego vuelve a ejecutar PICkit2Setup.msi.</td></tr>
+        <tr><td data-l="Síntoma">Se abre la página «Download .NET»</td><td data-l="Qué hacer">Ciérrala sin descargar nada y haz el paso 4.</td></tr>
+        <tr><td data-l="Síntoma">PICkit 2 not found</td><td data-l="Qué hacer">Prueba otro cable USB tipo B (algunos solo cargan) y otro puerto, sin hub. Cierra y abre PICkit 2 con la placa ya conectada. En el Administrador de dispositivos, la placa debería aparecer en «Dispositivos de interfaz humana».</td></tr>
+        <tr><td data-l="Síntoma">Sigue sin detectar la placa</td><td data-l="Qué hacer">Tu placa podría usar otro software. Pregunta en el laboratorio cuál usan con ella, o lleva el .hex en una USB para grabarlo allí.</td></tr>
+        <tr><td data-l="Síntoma">Detecta la placa pero no el PIC</td><td data-l="Qué hacer">Device Family → Midrange → Standard. Revisa que la muesca vaya hacia la palanca y que el chip ocupe los 40 agujeros.</td></tr>
+        <tr><td data-l="Síntoma">Grabó bien pero los LED no parpadean</td><td data-l="Qué hacer">Revisa el circuito: 5 V en el pin 1, cristal y capacitores junto a los pines 13 y 14, y LED con la pata larga hacia la resistencia.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Para después del programador</h3>
+    <p>Cuando el PIC ya funcione, necesitarás el <b>driver CP210x</b> de Silicon Labs para el HW-409, <b>PuTTY</b> para ver los datos seriales y <b>Visual Studio 2022 Community</b> con «Desarrollo de escritorio de .NET» para la app en C#. Ninguno hace falta para grabar el PIC.</p>
+  </section>
+
+  </main>
+</div>
+</div>
+
+<script>
+{
+const KEY="guia-software-pic-v1";
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){state={};}
+const steps=[...document.querySelectorAll("section.step")];
+const nav=document.getElementById("nav");
+const checkable=steps.filter(s=>s.querySelector(".check input"));
+steps.forEach((s,i)=>{
+  const li=document.createElement("li"),a=document.createElement("a");
+  a.href="#"+s.id;a.id="nav-"+s.id;
+  const n=document.createElement("span");n.className="n";n.textContent=i+1;
+  const t=document.createElement("span");t.textContent=s.dataset.t;
+  a.append(n,t);li.append(a);nav.append(li);
+  const cb=s.querySelector(".check input");
+  if(cb){cb.checked=!!state[s.id];cb.addEventListener("change",()=>{state[s.id]=cb.checked;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}update();});}
+});
+function update(){
+  let done=0;
+  checkable.forEach(s=>{const on=!!state[s.id];if(on)done++;s.classList.toggle("done",on);document.getElementById("nav-"+s.id).classList.toggle("done",on);});
+  document.getElementById("ptext").textContent=done+" de "+checkable.length+" pasos";
+  document.getElementById("pbar").style.width=(100*done/checkable.length)+"%";
+}
+update();
+}
+</script>
+
+</body></html>
